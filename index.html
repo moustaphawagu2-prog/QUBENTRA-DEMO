@@ -93,12 +93,40 @@
 <div class="panel client-doc-widget"><div class="client-panel-title"><b>Documents et facturation</b><button class="client-link" onclick="clientGo('clientdocs')">Tout voir →</button></div><div class="client-doc-row"><span>📄</span><div><b>FAC-2026-018</b><small>Facture · 1 250 000 FCFA</small></div><em class="tag-stopped">À régler</em></div><div class="client-doc-row"><span>📄</span><div><b>DEV-2026-031</b><small>Devis · 2 400 000 FCFA</small></div><em class="tag-moving">Envoyé</em></div><div class="client-doc-row"><span>📑</span><div><b>CTR-2026-006</b><small>Contrat de prestation</small></div><em class="tag-moving">Disponible</em></div></div>
 </div>
 </section>
-<section class="view" id="clientmissions"><h1>Mes missions</h1><p class="sub">Suivi de vos opérations en cours, terminées et programmées.</p><div class="panel">QB-2026-041 · Abidjan — Bingerville · Terminée<br><br>QB-2026-042 · Yopougon — Anyama · En cours<br><br>QB-2026-044 · Livraison chantier · Chargement en cours<br><br>QB-2026-045 · Cocody — Bingerville · En cours<br><br>Livraison Grand-Bassam · Prévue le 1er décembre</div></section>
-<section class="view" id="clientdocs"><h1>Mes documents</h1><p class="sub">Retrouvez vos documents commerciaux.</p><div class="panel">FAC-2026-018 · 1 250 000 FCFA · En attente<br><br>DEV-2026-031 · 2 400 000 FCFA · Devis envoyé<br><br>CTR-2026-006 · Contrat de prestation · Disponible</div></section>
+<section class="view" id="clientmissions">
+<div class="client-page-head"><div><h1>Mes missions</h1><p class="sub">Suivez les opérations en cours, consultez les étapes et anticipez les prochaines livraisons.</p></div><span class="client-data-tag">DONNÉES DE DÉMO</span></div>
+<div class="client-filter-row"><button class="client-filter active" onclick="clientFilterMissions('Toutes',this)">Toutes <b>5</b></button><button class="client-filter" onclick="clientFilterMissions('En cours',this)">En cours <b>3</b></button><button class="client-filter" onclick="clientFilterMissions('Terminée',this)">Terminées <b>1</b></button><button class="client-filter" onclick="clientFilterMissions('Prévue',this)">À venir <b>1</b></button></div>
+<div class="client-mission-cards" id="clientMissionCards">
+<article class="panel client-mission-card" data-state="Terminée"><div class="client-card-top"><span class="client-ref">QB-2026-041</span><em class="tag-done">Terminée</em></div><h3>Transport de matériaux</h3><p>Abidjan → Bingerville</p><div class="client-mission-meta"><span>🚚 HOWO 371 · VH-001</span><span>30 nov. · 09:40</span></div><div class="client-step done"><i>✓</i><span><b>Livraison effectuée</b><small>Réception enregistrée dans la démonstration</small></span></div><button class="client-outline-btn" onclick="clientMissionDetail('QB-2026-041')">Consulter le détail</button></article>
+<article class="panel client-mission-card" data-state="En cours"><div class="client-card-top"><span class="client-ref">QB-2026-042</span><em class="tag-moving">En cours</em></div><h3>Transport de matériaux</h3><p>Yopougon → Anyama</p><div class="client-mission-meta"><span>🚚 HOWO 371 · VH-001</span><span>Départ · 10:15</span></div><div class="client-progress"><i style="width:68%"></i></div><small class="client-progress-label">Progression indicative : 68 %</small><div class="client-step"><i>2</i><span><b>Transport en cours</b><small>Prochaine étape : arrivée au point de livraison</small></span></div><button class="client-primary-btn" onclick="clientMissionDetail('QB-2026-042')">Suivre cette mission</button></article>
+<article class="panel client-mission-card" data-state="En cours"><div class="client-card-top"><span class="client-ref">QB-2026-044</span><em class="tag-moving">Chargement</em></div><h3>Livraison sur chantier</h3><p>Yopougon · Zone industrielle</p><div class="client-mission-meta"><span>🚛 FOTON AUMAN · VH-002</span><span>En cours</span></div><div class="client-progress"><i style="width:35%"></i></div><small class="client-progress-label">Préparation indicative : 35 %</small><div class="client-step"><i>1</i><span><b>Chargement en cours</b><small>Départ après confirmation du chargement</small></span></div><button class="client-outline-btn" onclick="clientMissionDetail('QB-2026-044')">Consulter le détail</button></article>
+<article class="panel client-mission-card" data-state="En cours"><div class="client-card-top"><span class="client-ref">QB-2026-045</span><em class="tag-moving">En route</em></div><h3>Acheminement d'équipements</h3><p>Cocody → Bingerville</p><div class="client-mission-meta"><span>🛻 JAC T9 · VH-009</span><span>En cours</span></div><div class="client-progress"><i style="width:82%"></i></div><small class="client-progress-label">Progression indicative : 82 %</small><div class="client-step"><i>3</i><span><b>Approche du site</b><small>Réception à confirmer</small></span></div><button class="client-outline-btn" onclick="clientMissionDetail('QB-2026-045')">Consulter le détail</button></article>
+<article class="panel client-mission-card" data-state="Prévue"><div class="client-card-top"><span class="client-ref">PLN-2026-012</span><em class="schedule-status">Prévue</em></div><h3>Livraison de matériaux</h3><p>Grand-Bassam</p><div class="client-mission-meta"><span>🚚 Véhicule à affecter</span><span>01 déc. · 08:30</span></div><div class="client-step"><i>◷</i><span><b>Opération planifiée</b><small>Confirmation du véhicule à venir</small></span></div><button class="client-outline-btn" onclick="clientMissionDetail('PLN-2026-012')">Consulter le détail</button></article>
+</div>
+<div class="client-info-note">Les statuts, horaires, progressions et positions sont fictifs dans cette démonstration. Dans la version connectée, ils proviendront des mises à jour de l'entreprise.</div>
+</section>
+<section class="view" id="clientdocs">
+<div class="client-page-head"><div><h1>Mes documents</h1><p class="sub">Factures, devis et contrats transmis par votre prestataire.</p></div><span class="client-data-tag">DONNÉES DE DÉMO</span></div>
+<div class="client-doc-summary"><div><small>Documents disponibles</small><b>3</b></div><div><small>Montant à régler</small><b>1 250 000 FCFA</b></div><div><small>Contrats à consulter</small><b>1</b></div></div>
+<div class="panel client-doc-table"><div class="client-doc-table-head"><b>Référence et document</b><b>Date</b><b>Montant</b><b>Statut</b><b>Action</b></div>
+<div class="client-doc-table-row"><div><b>FAC-2026-018</b><small>Facture · Prestation de transport</small></div><span>30 nov. 2026</span><b>1 250 000 FCFA</b><em class="tag-stopped">À régler</em><button onclick="clientPreviewDoc('FAC-2026-018')">Prévisualiser</button></div>
+<div class="client-doc-table-row"><div><b>DEV-2026-031</b><small>Devis · Location d'engins</small></div><span>28 nov. 2026</span><b>2 400 000 FCFA</b><em class="tag-moving">Envoyé</em><button onclick="clientPreviewDoc('DEV-2026-031')">Prévisualiser</button></div>
+<div class="client-doc-table-row"><div><b>CTR-2026-006</b><small>Contrat de prestation</small></div><span>25 nov. 2026</span><b>Selon contrat</b><em class="tag-moving">Disponible</em><button onclick="clientPreviewDoc('CTR-2026-006')">Prévisualiser</button></div>
+</div>
+<div class="client-info-note">La prévisualisation est illustrative. Les documents réels devront être générés et stockés de manière sécurisée par l'application connectée.</div>
+</section>
+<section class="view" id="clientalerts"><div class="client-page-head"><div><h1>Notifications et alertes</h1><p class="sub">Les informations importantes concernant vos opérations.</p></div><span class="client-data-tag">DÉMONSTRATION</span></div>
+<div class="client-alert-list">
+<div class="panel client-alert-card"><span class="client-alert-icon amber">!</span><div><b>Facture en attente de règlement</b><p>FAC-2026-018 · Montant : 1 250 000 FCFA</p><small>À vérifier avec votre prestataire</small></div><button onclick="clientGo('clientdocs')">Voir le document</button></div>
+<div class="panel client-alert-card"><span class="client-alert-icon blue">↗</span><div><b>Mission QB-2026-042 en cours</b><p>Transport Yopougon → Anyama · HOWO 371</p><small>Dernière activité simulée : aujourd'hui à 10:15</small></div><button onclick="clientGo('clientmissions')">Suivre</button></div>
+<div class="panel client-alert-card"><span class="client-alert-icon green">✓</span><div><b>Mission QB-2026-041 terminée</b><p>Livraison à Bingerville</p><small>Compte rendu de démonstration disponible</small></div><button onclick="clientMissionDetail('QB-2026-041')">Consulter</button></div>
+</div></section>
+<section class="view" id="clienthelp"><div class="client-page-head"><div><h1>Assistance et demandes</h1><p class="sub">Contactez votre interlocuteur pour une question sur une mission, un document ou une facture.</p></div></div>
+<div class="client-help-grid"><div class="panel"><h3>Nouvelle demande</h3><form id="clientHelpForm" onsubmit="return clientSubmitHelp(event)"><label>Objet de la demande</label><select id="clientHelpTopic" required><option value="">Choisir un sujet</option><option>Suivi d'une mission</option><option>Question sur une facture</option><option>Contrat ou document</option><option>Réclamation / incident</option><option>Autre demande</option></select><label>Référence concernée (facultatif)</label><input id="clientHelpRef" placeholder="Ex. QB-2026-042"><label>Votre message</label><textarea id="clientHelpMessage" rows="5" required placeholder="Décrivez votre demande..."></textarea><button class="client-primary-btn" type="submit">Envoyer la demande</button><p class="client-help-hint">Démo : la demande sera enregistrée uniquement dans ce navigateur.</p></form></div><div class="panel"><h3>Votre interlocuteur</h3><div class="client-contact-row"><span>✉</span><div><b>Service clientèle</b><small>Réponse via l'entreprise prestataire</small></div></div><div class="client-contact-row"><span>☎</span><div><b>Coordonnées à confirmer</b><small>Les coordonnées réelles seront affichées dans la version connectée.</small></div></div><div class="client-info-note">Aucun message n'est envoyé à une entreprise réelle depuis cette démonstration.</div><h3>Mes demandes récentes</h3><div id="clientHelpHistory" class="client-help-history">Aucune demande envoyée.</div></div></div></section>
 </div>
 <div class="notice">DÉMO UNIQUEMENT : profils, identifiants, chiffres, clients, missions, documents et carte sont fictifs. Aucune authentification réelle, base de données, autorisation serveur, GPS ou paiement n'est connecté.</div></main></div>
 <script>
-const A=[['dashboard','▦','Tableau de bord'],['parc','▣','Parc & engins'],['chauffeurs','♙','Chauffeurs'],['missions','⇢','Missions'],['clients','▤','Clients'],['factures','▧','Facturation'],['contrats','▣','Contrats'],['suivi','⌖','Suivi illustratif']],C=[['clienthome','▦','Accueil'],['clientmissions','⇢','Mes missions'],['clientdocs','▧','Mes documents']];
+const A=[['dashboard','▦','Tableau de bord'],['parc','▣','Parc & engins'],['chauffeurs','♙','Chauffeurs'],['missions','⇢','Missions'],['clients','▤','Clients'],['factures','▧','Facturation'],['contrats','▣','Contrats'],['suivi','⌖','Suivi illustratif']],C=[['clienthome','▦','Accueil'],['clientmissions','⇢','Mes missions'],['clientdocs','▧','Mes documents'],['clientalerts','♢','Alertes'],['clienthelp','?','Assistance']];
 function toggleMenu(){document.getElementById('app').classList.toggle('menu-open')}
 function login(){let p=document.getElementById('profile').value;if(!document.getElementById('email').value||!document.getElementById('pwd').value){alert('Saisissez les identifiants de démonstration.');return}document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('admin').style.display=p==='admin'?'block':'none';document.getElementById('client').style.display=p==='client'?'block':'none';let ns=p==='admin'?A:C;document.getElementById('nav').innerHTML=ns.map((x,i)=>`<button data-v="${x[0]}" class="${i===0?'active':''}"><span>${x[1]}</span>${x[2]}</button>`).join('');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(p==='admin'?'dashboard':'clienthome').classList.add('active');document.getElementById('crumb').textContent=ns[0][2]}
 function logout(){document.getElementById('app').style.display='none';document.getElementById('login').style.display='grid'}
@@ -499,4 +527,115 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
 })();
 </script>
 
+ 
+<style id="client-portal-upgrade">
+.client-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:8px 0 20px}.client-data-tag{font-size:9px;font-weight:800;letter-spacing:.08em;color:#42618e;background:#e9f0ff;border-radius:30px;padding:8px 11px;white-space:nowrap}.client-filter-row{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}.client-filter{border:1px solid #dfe6f0;background:#fff;border-radius:30px;padding:9px 13px;color:#5e6b80;font-size:11px;white-space:nowrap}.client-filter.active{background:#173c85;color:#fff;border-color:#173c85}.client-filter b{margin-left:5px}.client-mission-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.client-mission-card h3{font-size:15px;margin:13px 0 5px;color:#172943}.client-mission-card>p{font-size:12px;color:#77849a;margin:0 0 14px}.client-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.client-ref{font-size:11px;font-weight:800;color:#2856a8}.client-mission-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#738096;font-size:10px;border-top:1px solid #edf1f6;padding-top:11px}.client-step{display:flex;gap:9px;align-items:center;margin:13px 0}.client-step>i{width:25px;height:25px;flex:none;border-radius:50%;display:grid;place-items:center;background:#eaf1ff;color:#2858a8;font-style:normal;font-weight:800;font-size:11px}.client-step.done>i{background:#e4f6ed;color:#19845c}.client-step b,.client-step small{display:block}.client-step b{font-size:11px}.client-step small{font-size:10px;color:#8591a3;margin-top:3px}.client-progress-label{font-size:10px;color:#718096}.client-primary-btn,.client-outline-btn{border-radius:10px;padding:10px 13px;font-weight:800;font-size:11px;cursor:pointer}.client-primary-btn{background:#2458c5;color:white;border:1px solid #2458c5}.client-outline-btn{background:white;border:1px solid #dce5f2;color:#31558e}.client-info-note{background:#fff8e9;border:1px solid #f0e2bf;color:#80652b;border-radius:12px;padding:12px 14px;font-size:10px;line-height:1.5;margin-top:15px}.tag-done{background:#e4f6ed;color:#19845c;border-radius:20px;padding:5px 9px;font-size:9px;font-style:normal;font-weight:800}.client-doc-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.client-doc-summary>div{background:white;border:1px solid #e9eef5;border-radius:14px;padding:15px}.client-doc-summary small,.client-doc-summary b{display:block}.client-doc-summary small{font-size:10px;color:#7b8799}.client-doc-summary b{font-size:16px;color:#172943;margin-top:8px}.client-doc-table{overflow:hidden}.client-doc-table-head,.client-doc-table-row{display:grid;grid-template-columns:1.4fr .8fr 1fr .7fr .7fr;gap:10px;align-items:center;padding:14px 12px}.client-doc-table-head{background:#f7f9fc;color:#7b8799;font-size:9px;text-transform:uppercase;letter-spacing:.05em}.client-doc-table-row{border-top:1px solid #edf1f6;font-size:10px;color:#536178}.client-doc-table-row div b,.client-doc-table-row div small{display:block}.client-doc-table-row div b{font-size:11px;color:#1d2e49}.client-doc-table-row div small{font-size:9px;color:#8290a3;margin-top:4px}.client-doc-table-row button,.client-alert-card button{border:0;border-radius:8px;background:#eaf1ff;color:#2455a8;padding:8px;font-size:9px;font-weight:800}.client-alert-list{display:grid;gap:11px}.client-alert-card{display:flex;align-items:center;gap:12px}.client-alert-card>div{flex:1}.client-alert-card b{font-size:12px}.client-alert-card p{font-size:10px;color:#68768c;margin:5px 0}.client-alert-card small{font-size:9px;color:#8994a5}.client-alert-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:900}.client-alert-icon.amber{background:#fff3d9;color:#a56a00}.client-alert-icon.blue{background:#eaf1ff;color:#2455a8}.client-alert-icon.green{background:#e4f6ed;color:#19845c}.client-help-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.client-help-grid h3{margin-top:0}.client-help-grid label{display:block;font-size:10px;font-weight:800;margin:12px 0 6px}.client-help-grid input,.client-help-grid select,.client-help-grid textarea{width:100%;border:1px solid #dfe6ef;border-radius:9px;padding:11px;background:#fbfcfe;color:#27364d;font:inherit;font-size:11px}.client-help-grid form button{margin-top:12px}.client-help-hint{font-size:9px;color:#8994a5}.client-contact-row{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #edf1f6}.client-contact-row>span{width:28px;height:28px;border-radius:8px;background:#eaf1ff;display:grid;place-items:center;color:#2858a8}.client-contact-row b,.client-contact-row small{display:block}.client-contact-row b{font-size:11px}.client-contact-row small{font-size:9px;color:#8490a2;margin-top:3px}.client-help-history{font-size:10px;color:#6c7a90;line-height:1.6}.client-modal-backdrop{position:fixed;inset:0;background:#101b31a8;z-index:200;display:none;align-items:center;justify-content:center;padding:15px}.client-modal-backdrop.open{display:flex}.client-modal{background:white;border-radius:18px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #07152b40}.client-modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.client-modal-head h2{font-size:18px;margin:0}.client-modal-head button{border:0;background:#f0f3f8;border-radius:8px;padding:8px}.client-modal-content{font-size:12px;color:#536178;line-height:1.7}.client-modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.client-modal-actions button{border:0;border-radius:8px;padding:9px 13px;font-weight:800;font-size:10px}
+@media(max-width:750px){.client-mission-cards,.client-help-grid{grid-template-columns:1fr}.client-doc-summary{grid-template-columns:1fr 1fr}.client-doc-table-head{display:none}.client-doc-table-row{grid-template-columns:1fr 1fr;gap:8px}.client-doc-table-row button{grid-column:2}.client-alert-card{align-items:flex-start;flex-wrap:wrap}.client-alert-card button{margin-left:44px}.client-page-head{flex-direction:column}.client-data-tag{align-self:flex-start}}
+</style>
+<div class="client-modal-backdrop" id="clientModal" onclick="if(event.target===this)clientCloseModal()"><div class="client-modal"><div class="client-modal-head"><h2 id="clientModalTitle">Détail</h2><button onclick="clientCloseModal()">✕</button></div><div class="client-modal-content" id="clientModalContent"></div><div class="client-modal-actions"><button class="client-outline-btn" onclick="clientCloseModal()">Fermer</button></div></div></div>
+<script id="client-portal-actions">
+function clientOpenModal(title,html){document.getElementById('clientModalTitle').textContent=title;document.getElementById('clientModalContent').innerHTML=html;document.getElementById('clientModal').classList.add('open')}
+function clientCloseModal(){document.getElementById('clientModal').classList.remove('open')}
+function clientMissionDetail(ref){
+ const data={
+ 'QB-2026-041':['Transport de matériaux','Abidjan → Bingerville','HOWO 371 · VH-001','Terminée','Livraison enregistrée à 09:40.'],
+ 'QB-2026-042':['Transport de matériaux','Yopougon → Anyama','HOWO 371 · VH-001','En cours','Départ indiqué à 10:15. Prochaine étape : arrivée au point de livraison.'],
+ 'QB-2026-044':['Livraison sur chantier','Yopougon · Zone industrielle','FOTON AUMAN · VH-002','Chargement','Chargement en cours avant départ.'],
+ 'QB-2026-045':['Acheminement d’équipements','Cocody → Bingerville','JAC T9 · VH-009','En route','Approche du site de réception.'],
+ 'PLN-2026-012':['Livraison de matériaux','Grand-Bassam','Véhicule à affecter','Prévue','Opération planifiée le 1er décembre à 08:30.']
+ }[ref];if(!data)return;
+ clientOpenModal('Mission '+ref,`<p><b>${data[0]}</b></p><p>Trajet / lieu : ${data[1]}</p><p>Véhicule : ${data[2]}</p><p>Statut : <b>${data[3]}</b></p><p>${data[4]}</p><div class="client-info-note">Toutes les informations de cette fiche sont fictives dans la démonstration. Les mises à jour en temps réel nécessitent une connexion au système opérationnel.</div>`);
+}
+function clientFilterMissions(state,button){document.querySelectorAll('.client-filter').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.client-mission-card').forEach(card=>card.style.display=state==='Toutes'||card.dataset.state===state?'block':'none')}
+function clientPreviewDoc(ref){
+ const docs={
+ 'FAC-2026-018':['FACTURE','Prestation de transport','1 250 000 FCFA','À régler'],
+ 'DEV-2026-031':['DEVIS','Location d’engins','2 400 000 FCFA','Envoyé'],
+ 'CTR-2026-006':['CONTRAT','Contrat de prestation','Selon les clauses contractuelles','Disponible']
+ }[ref];if(!docs)return;
+ clientOpenModal(ref,`<div style="border:1px solid #e3e8ef;padding:22px;border-radius:10px"><div style="display:flex;justify-content:space-between;gap:12px"><b>DOCUMENT COMMERCIAL</b><b>${docs[0]}</b></div><hr style="border:0;border-top:1px solid #e5eaf1;margin:16px 0"><h2 style="text-align:center;color:#1a3154">${docs[0]}</h2><p>Référence : <b>${ref}</b></p><p>Client : <b>BTP Ivoire</b></p><p>Objet : ${docs[1]}</p><p>Montant : <b>${docs[2]}</b></p><p>Statut : ${docs[3]}</p><p>Date : 30 novembre 2026</p><p style="color:#7c8798;font-size:10px">Aperçu fictif — le document contractuel ou comptable officiel sera fourni par l'entreprise dans la version connectée.</p></div>`);
+}
+function clientSubmitHelp(event){event.preventDefault();const topic=document.getElementById('clientHelpTopic').value,ref=document.getElementById('clientHelpRef').value,msg=document.getElementById('clientHelpMessage').value.trim();if(!topic||!msg)return false;let rows=[];try{rows=JSON.parse(localStorage.getItem('qubentra_client_help')||'[]')}catch(e){}rows.unshift({topic,ref,msg,date:new Date().toLocaleString('fr-FR')});try{localStorage.setItem('qubentra_client_help',JSON.stringify(rows))}catch(e){}document.getElementById('clientHelpHistory').innerHTML=rows.slice(0,5).map(x=>`<p><b>${x.topic}</b><br>${x.ref||'Sans référence'} · ${x.date}<br>${x.msg.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p>`).join('');document.getElementById('clientHelpForm').reset();alert('Demande enregistrée dans cette démonstration. Elle n’a pas été envoyée à une entreprise.');return false}
+window.addEventListener('load',()=>{try{const rows=JSON.parse(localStorage.getItem('qubentra_client_help')||'[]');if(rows.length)document.getElementById('clientHelpHistory').innerHTML=rows.slice(0,5).map(x=>`<p><b>${x.topic}</b><br>${x.ref||'Sans référence'} · ${x.date}<br>${x.msg}</p>`).join('')}catch(e){}});
+</script>
+
+<style id="qubentra-premium-visual-v8">
+:root{--navw:258px;--ink:#15243d;--muted:#71809a;--line:#e7edf5;--blue:#2459c6;--navy:#10264c;--canvas:#f3f6fb}
+body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{background:var(--canvas)}
+.side{background:linear-gradient(180deg,#10264c 0%,#0b1d3a 100%);color:#dce7fb;width:var(--navw);padding:24px 16px 18px;box-shadow:8px 0 30px #0b1b3518}
+.brand{color:#fff;font-weight:850;letter-spacing:.7px;font-size:20px;padding:0 10px 28px}
+.brand .mark{background:linear-gradient(145deg,#4e8bff,#1f58c7);border-radius:12px;box-shadow:0 6px 18px #3474df55}
+.nav{gap:5px}
+.nav button{color:#b8c7e0;border-radius:10px;margin:3px 0;padding:12px 13px;font-weight:600;transition:all .18s}
+.nav button span{color:inherit}
+.nav button.active{color:white;background:linear-gradient(100deg,#285fc8,#3478e7);box-shadow:0 7px 18px #0b153d66}
+.nav button:hover:not(.active){background:#ffffff12;color:white}
+.foot{color:#90a4c5;border-top:1px solid #ffffff1b;padding:15px 8px 0}
+.main{margin-left:var(--navw);padding:22px clamp(18px,2.7vw,42px) 46px;max-width:1900px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:20;background:#f3f6fbef;backdrop-filter:blur(14px);padding:11px 0 16px;margin:-5px 0 24px;border-bottom:1px solid #e5ebf4;color:#73819a;font-size:12px}
+.top-left,.top-right{display:flex;align-items:center;gap:12px}
+.top-right{gap:10px}
+h1{color:#142744;font-size:clamp(25px,2.4vw,34px);font-weight:800;letter-spacing:-1px;margin:7px 0 5px}
+h2{color:#172b4a;letter-spacing:-.3px}
+h3{color:#1b3153;font-weight:750}
+.sub{color:#8290a5;font-size:13px;line-height:1.6}
+.panel,.stat,.client-kpi,.client-doc-summary>div{background:#fff;border:1px solid #e8edf5;border-radius:17px;box-shadow:0 7px 24px #1c35500a}
+.panel{padding:19px}
+.stat{padding:18px}
+.big{font-size:32px;font-weight:800;color:#152b4d}
+.grid{gap:14px}
+.banner{border:1px solid #2f69cb;border-radius:18px;background:radial-gradient(circle at 90% 5%,#5c91ed 0,transparent 33%),linear-gradient(110deg,#102b5b,#245fc6);box-shadow:0 14px 32px #17458c25;padding:26px 28px}
+.banner h2,.banner h3,.banner p{color:white}
+.pill,.soft-pill{border-radius:30px}
+button{transition:filter .15s,transform .15s}
+button:active{transform:translateY(1px)}
+.logout{background:#eaf0fa;color:#294d86;border-radius:9px;padding:8px 12px}
+.notification-trigger{border-radius:11px;box-shadow:0 3px 12px #1831530a}
+.notification-panel{border-radius:17px}
+.overview-row{gap:16px}
+.performance-panel,.fleet-map-panel,.lower-overview .panel{border-radius:17px}
+.chart-wrap{margin-top:22px}
+.fleet-map,.client-mini-map{border:1px solid #e4ebf2}
+.client-welcome{background:linear-gradient(115deg,#fff,#f4f8ff);border:1px solid #e4ebf5;border-radius:18px;padding:21px 22px;margin:4px 0 18px;box-shadow:0 8px 22px #18315308}
+.client-eyebrow{color:#3268c9;font-weight:850;letter-spacing:1.1px}
+.client-welcome h1{font-size:clamp(24px,2.5vw,32px)}
+.client-kpis{gap:13px;margin:16px 0 24px}
+.client-kpi{position:relative;overflow:hidden;padding:17px 17px 15px}
+.client-kpi:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:#edf3ff;right:-25px;top:-27px}
+.client-kpi>span{position:relative;z-index:1;width:35px;height:35px;display:grid;place-items:center;background:#edf3ff;border-radius:11px;color:#285dc1;margin-bottom:11px}
+.client-kpi b{font-size:29px;color:#172b4a}
+.client-section-heading{margin:24px 0 12px}
+.client-section-heading h2{font-size:18px;font-weight:800}
+.client-map-card,.client-vehicle-list{border-radius:17px}
+.client-mini-map{height:260px}
+.client-vehicle{padding:14px 2px}
+.client-vehicle>span{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#f0f5fc}
+.client-activity-grid,.client-bottom-grid{gap:15px}
+.client-mission,.client-schedule,.client-event,.client-doc-row{padding:14px 0}
+.client-panel-title{margin-bottom:6px}
+.client-primary-btn{background:linear-gradient(110deg,#2458c5,#347be5);border:0;box-shadow:0 5px 13px #2458c52b}
+.client-outline-btn{border-color:#dce6f3;color:#315b9d;background:#f9fbff}
+.client-mission-card{border-radius:17px;padding:18px}
+.client-filter{font-weight:700}
+.client-filter.active{box-shadow:0 5px 13px #173c8530}
+.client-doc-table,.client-alert-card,.client-help-grid .panel{border-radius:16px}
+.client-page-head{margin-bottom:18px}
+.client-alert-card{padding:17px}
+.client-modal{border-radius:20px}
+.client-data-tag{background:#eaf1ff;color:#315da7}
+.alert-banner{border-radius:13px}
+@media(max-width:900px){:root{--navw:228px}.main{padding:17px 17px 35px}}
+@media(max-width:750px){
+ .side{background:linear-gradient(180deg,#10264c,#0b1d3a);box-shadow:15px 0 45px #081a3766}
+ .main{padding:12px 13px 30px}
+ .top{padding:5px 0 12px;margin-bottom:18px}
+ .client-welcome{padding:17px;border-radius:15px}
+ .client-kpis{gap:9px}
+ .client-kpi{padding:13px}
+ .client-kpi b{font-size:25px}
+ .client-mini-map{height:225px}
+ .panel{padding:15px}
+}
+</style>
 </body></html>
