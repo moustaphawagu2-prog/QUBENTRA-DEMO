@@ -295,14 +295,33 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   <h2 id="contractFormTitle">Nouveau contrat</h2><p class="muted">Renseignez les informations, puis prévisualisez le document avant validation.</p>
   <form id="contractForm" onsubmit="event.preventDefault();contractSaveDraft()">
    <div class="contract-form-grid">
-    <div><label>Client / entreprise</label><input name="client" required placeholder="Nom du client"></div>
-    <div><label>Objet du contrat</label><input name="objet" required placeholder="Location camion, prestation..."></div>
+    <div><label>Rôle de votre entreprise</label><select name="roleEntreprise"><option value="LOCATAIRE">Locataire</option><option value="PROPRIETAIRE">Propriétaire / Loueur</option><option value="PRESTATAIRE">Prestataire</option></select></div>
+    <div><label>Nom de votre entreprise</label><input name="entreprise" required placeholder="Nom légal de votre entreprise"></div>
+    <div><label>Adresse / siège social</label><input name="adresseEntreprise" placeholder="Adresse complète"></div>
+    <div><label>RCCM / Identifiant</label><input name="rccmEntreprise" placeholder="Numéro RCCM"></div>
+    <div><label>Représentant et fonction</label><input name="representantEntreprise" placeholder="Nom et fonction"></div>
+    <div><label>Client / cocontractant</label><input name="client" required placeholder="Nom légal de l'autre partie"></div>
+    <div><label>Adresse du cocontractant</label><input name="adresseClient" placeholder="Adresse complète"></div>
+    <div><label>RCCM / Identifiant du cocontractant</label><input name="rccmClient" placeholder="Numéro RCCM"></div>
+    <div><label>Représentant et fonction</label><input name="representantClient" placeholder="Nom et fonction"></div>
+    <div><label>Objet du contrat</label><input name="objet" required placeholder="Location de camions semi-remorques..."></div>
+    <div><label>Nombre et type de véhicules / matériels</label><input name="materiel" placeholder="Ex. 12 camions semi-remorques"></div>
+    <div><label>Site / trajet / lieu d'exécution</label><input name="site" placeholder="Ex. Fonnondara – Mine de Tongon"></div>
     <div><label>Date de début</label><input name="debut" type="date" required></div>
     <div><label>Date de fin</label><input name="fin" type="date" required></div>
+    <div><label>Durée / renouvellement</label><input name="duree" placeholder="Ex. 6 mois, renouvelable par accord écrit"></div>
+    <div><label>Planning / cadence</label><input name="planning" placeholder="Ex. un chargement par jour"></div>
     <div><label>Montant (FCFA)</label><input name="montant" type="number" min="0" required></div>
-    <div><label>Avance (FCFA)</label><input name="avance" type="number" min="0" value="0"></div>
-    <div class="contract-field full"><label>Description / matériel / prestation</label><textarea name="description" placeholder="Détails du véhicule, engin ou service concerné"></textarea></div>
-    <div class="contract-field full"><label>Conditions particulières</label><textarea name="conditions" placeholder="Conditions spécifiques convenues entre les parties"></textarea></div>
+    <div><label>Mode et date de paiement</label><input name="paiement" placeholder="Ex. virement bancaire le 15 de chaque mois"></div>
+    <div><label>Délai de carence (jours)</label><input name="carence" type="number" min="0" placeholder="Ex. 10"></div>
+    <div><label>Délai de réparation / remplacement (heures)</label><input name="delaiPanne" type="number" min="0" placeholder="Ex. 48"></div>
+    <div class="contract-field full"><label>Description des matériels et état de mise à disposition</label><textarea name="description" placeholder="Désignation, état, immatriculations, équipements et documents remis..."></textarea></div>
+    <div class="contract-field full"><label>Obligations du locataire / client</label><textarea name="obligationsLocataire" placeholder="Utilisation prévue, carburant, signalement des pannes, frais à sa charge..."></textarea></div>
+    <div class="contract-field full"><label>Obligations du propriétaire / prestataire</label><textarea name="obligationsProprietaire" placeholder="Mise à disposition, entretien, réparations, personnel, assurances..."></textarea></div>
+    <div class="contract-field full"><label>Entretien, réparations et immobilisation</label><textarea name="entretien" placeholder="Répartition des frais d'entretien, pannes majeures, remplacement..."></textarea></div>
+    <div class="contract-field full"><label>Confidentialité et non-concurrence</label><textarea name="confidentialite" placeholder="Engagements convenus entre les parties..."></textarea></div>
+    <div class="contract-field full"><label>Résiliation et règlement des litiges</label><textarea name="litiges" placeholder="Mise en demeure, délai de régularisation, règlement amiable et juridiction..."></textarea></div>
+    <div class="contract-field full"><label>Autres conditions particulières</label><textarea name="conditions" placeholder="Clauses complémentaires convenues entre les parties"></textarea></div>
    </div>
    <div class="contract-modal-actions"><button type="button" class="btn-secondary" onclick="contractCloseForm()">Annuler</button><button type="submit" class="btn">Prévisualiser le contrat</button></div>
   </form>
@@ -355,15 +374,37 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
  };
  function showPaper(c,id){
   const ref=id==='NOUVEAU'?'À attribuer':id;
-  $('contractPaper').innerHTML=`<div class="contract-paper-head"><div><div class="contract-paper-brand">VOTRE ENTREPRISE</div><p>Contrat de location et de prestation</p><p>Coordonnées de l’entreprise à compléter</p></div><div class="contract-paper-meta"><b>Référence : ${safe(ref)}</b><br>Statut : Projet à vérifier</div></div>
-  <h3>Contrat de prestation / location</h3>
-  <p>Entre l’entreprise prestataire et le client désigné ci-dessous, les parties conviennent des dispositions suivantes :</p>
-  <h4>1. Identification du client</h4><p><b>Client :</b> ${safe(c.client)}</p>
-  <h4>2. Objet du contrat</h4><p><b>Objet :</b> ${safe(c.objet)}</p><p>${safe(c.description||'Non renseigné')}</p>
-  <h4>3. Durée</h4><p>Du <b>${safe(c.debut)}</b> au <b>${safe(c.fin)}</b>.</p>
-  <h4>4. Conditions financières</h4><p><b>Montant total :</b> ${money(c.montant)}</p><p><b>Avance :</b> ${money(c.avance)}</p><p><b>Solde :</b> ${money(Math.max(0,Number(c.montant)-Number(c.avance)))}</p>
-  <h4>5. Conditions particulières</h4><p>${safe(c.conditions||'Aucune condition particulière renseignée.')}</p>
-  <div class="contract-signatures"><div>Pour l’entreprise prestataire<br><br>Nom, date et signature</div><div>Pour le client<br><br>Nom, date et signature</div></div>`;
+  const entreprise=c.entreprise||'Entreprise à renseigner';
+  const client=c.client||'Cocontractant à renseigner';
+  const locataire=c.roleEntreprise==='LOCATAIRE'?entreprise:client;
+  const proprietaire=c.roleEntreprise==='LOCATAIRE'?client:entreprise;
+  const block=(title,value)=>value?`<h4>${title}</h4><p>${safe(value).replace(/\\n/g,'<br>')}</p>`:'';
+  const date=v=>v?safe(v):'À compléter';
+  $('contractPaper').innerHTML=`<div class="contract-paper-head"><div><div class="contract-paper-brand">${safe(entreprise)}</div><p>Contrat de location / mise à disposition / prestation</p><p>${safe(c.adresseEntreprise||'Adresse à compléter')}</p><p>RCCM : ${safe(c.rccmEntreprise||'À compléter')}</p></div><div class="contract-paper-meta"><b>Référence : ${safe(ref)}</b><br>Statut : Projet à vérifier<br>Modèle inspiré du contrat de location de camions semi-remorques</div></div>
+  <h2 style="text-align:center">CONTRAT DE ${safe((c.objet||'LOCATION ET PRESTATION').toUpperCase())}</h2>
+  <h4>ENTRE LES SOUSSIGNÉES</h4>
+  <p><b>${safe(entreprise)}</b>, sise à ${safe(c.adresseEntreprise||'adresse à compléter')}, RCCM / identifiant : ${safe(c.rccmEntreprise||'à compléter')}, représentée par ${safe(c.representantEntreprise||'nom et fonction à compléter')}, agissant en qualité de ${safe(c.roleEntreprise||'partie contractante')} ; ci-après désignée selon le cas,</p>
+  <p><b>ET</b></p>
+  <p><b>${safe(client)}</b>, sise à ${safe(c.adresseClient||'adresse à compléter')}, RCCM / identifiant : ${safe(c.rccmClient||'à compléter')}, représentée par ${safe(c.representantClient||'nom et fonction à compléter')} ; ci-après désignée « ${c.roleEntreprise==='LOCATAIRE'?'LE PROPRIÉTAIRE / PRESTATAIRE':'LE LOCATAIRE / CLIENT'} ».</p>
+  <h3>PRÉAMBULE</h3><p>Les parties souhaitent organiser leur collaboration dans le cadre de l'objet indiqué ci-dessous. Elles conviennent des clauses suivantes. Les informations non renseignées doivent être complétées et validées par les parties avant signature.</p>
+  <h3>Article 1 – Objet du contrat</h3><p>Le présent contrat a pour objet : <b>${safe(c.objet||'À préciser')}</b>.</p>
+  ${block('Matériels / véhicules concernés',c.materiel)}
+  ${block('Description et état de mise à disposition',c.description)}
+  ${block('Site, trajet ou lieu d’exécution',c.site)}
+  <h3>Article 2 – Durée</h3><p>Le contrat prend effet du <b>${date(c.debut)}</b> au <b>${date(c.fin)}</b>. ${safe(c.duree||'Les modalités de renouvellement sont à convenir par écrit entre les parties.')}</p>
+  ${block('Article 3 – Planning de travail',c.planning)}
+  <h3>Article 4 – Montant et modalités de paiement</h3><p>Le montant convenu est de <b>${money(c.montant)}</b>. Modalités de paiement : ${safe(c.paiement||'à préciser entre les parties')}. Les règles de facturation des jours effectivement travaillés, avances, retenues et frais éventuels doivent être précisées dans les conditions particulières.</p>
+  <h3>Article 5 – Clauses conventionnelles</h3><p>Délai de carence : <b>${safe(c.carence||'Non précisé')} jour(s)</b>, à compter de l'événement convenu entre les parties. Les modalités d'accueil, d'induction, d'installation des équipements et d'affectation des chauffeurs doivent être précisées ci-dessous.</p>
+  ${block('Article 6 – Immobilisation, panne et remplacement',c.delaiPanne?`Délai maximal prévu pour réparation ou remplacement : ${c.delaiPanne} heure(s).`:'Délai de réparation ou de remplacement à convenir.')}
+  ${block('Article 7 – Entretien et réparations',c.entretien)}
+  ${block('Article 8 – Obligations du locataire / client',c.obligationsLocataire)}
+  ${block('Article 9 – Obligations du propriétaire / prestataire',c.obligationsProprietaire)}
+  ${block('Article 10 – Confidentialité et non-concurrence',c.confidentialite)}
+  ${block('Article 11 – Résiliation et règlement des litiges',c.litiges)}
+  ${block('Article 12 – Autres conditions particulières',c.conditions)}
+  <h3>ÉTABLI ET SIGNÉ PAR LES PARTIES</h3><p>Fait en deux exemplaires à __________________________, le ____ / ____ / ______.</p>
+  <div class="contract-signatures"><div><b>LE LOCATAIRE / CLIENT</b><br>${safe(locataire)}<br><br>Nom, qualité, date et signature</div><div><b>LE PROPRIÉTAIRE / PRESTATAIRE</b><br>${safe(proprietaire)}<br><br>Nom, qualité, date et signature</div></div>
+  <p style="font-size:10px;color:#64748b;margin-top:24px">Document de démonstration à compléter et à faire vérifier avant signature. Le modèle reprend la structure du contrat de location de 12 camions semi-remorques fourni, sans constituer une validation juridique.</p>`;
  }
  window.contractShow=id=>{const c=contracts.find(x=>x.id===id);if(!c)return;pending={...c};editing=id;showPaper(c,id);$('contractPreviewModal').classList.add('open')};
  window.contractDemoPreview=()=>{const c=contracts[0]||{client:'Client exemple',objet:'Location de camion benne',debut:'2026-12-01',fin:'2026-12-31',montant:'1500000',avance:'500000',description:'Mise à disposition d’un camion pour une prestation de transport.',conditions:'Les modalités seront confirmées entre les parties.'};pending={...c};editing=null;showPaper(pending,c.id||'EXEMPLE');$('contractPreviewModal').classList.add('open')};
