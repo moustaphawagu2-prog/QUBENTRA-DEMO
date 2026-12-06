@@ -413,14 +413,14 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
     <div><label>RCCM / Identifiant du cocontractant</label><input name="rccmClient" placeholder="Numéro RCCM"></div>
     <div><label>Représentant et fonction</label><input name="representantClient" placeholder="Nom et fonction"></div>
     <div><label>Objet du contrat</label><input name="objet" required placeholder="Location de camions semi-remorques..."></div>
-    <div><label>Nombre et type de véhicules / matériels</label><input name="materiel" placeholder="Ex. 12 camions semi-remorques"></div>
-    <div><label>Site / trajet / lieu d'exécution</label><input name="site" placeholder="Ex. Fonnondara – Mine de Tongon"></div>
+    <div><label>Nombre et type de véhicules / matériels *</label><input name="materiel" required placeholder="Ex. 12 camions semi-remorques"></div>
+    <div><label>Site / trajet / lieu d'exécution *</label><input name="site" required placeholder="Ex. Fonnondara – Mine de Tongon"></div>
     <div><label>Date de début</label><input name="debut" type="date" required></div>
     <div><label>Date de fin</label><input name="fin" type="date" required></div>
     <div><label>Durée calculée automatiquement</label><input name="duree" type="text" readonly placeholder="Sélectionnez les deux dates" aria-live="polite"><small class="muted">Calculée à partir de la date de début et de la date de fin.</small></div>
     <div><label>Planning / cadence</label><input name="planning" placeholder="Ex. un chargement par jour"></div>
     <div><label>Montant (FCFA)</label><input name="montant" type="number" min="0" required></div>
-    <div><label>Mode et date de paiement</label><input name="paiement" placeholder="Ex. virement bancaire le 15 de chaque mois"></div>
+    <div><label>Mode et date de paiement *</label><input name="paiement" required placeholder="Ex. virement bancaire le 15 de chaque mois"></div>
     <div><label>Délai de carence (jours)</label><input name="carence" type="number" min="0" placeholder="Ex. 10"></div>
     <div><label>Délai de réparation / remplacement (heures)</label><input name="delaiPanne" type="number" min="0" placeholder="Ex. 48"></div>
     <div class="contract-field full"><label>Description des matériels et état de mise à disposition</label><textarea name="description" placeholder="Désignation, état, immatriculations, équipements et documents remis..."></textarea></div>
@@ -489,11 +489,19 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
  window.contractCloseForm=()=>$('contractFormModal').classList.remove('open');
  window.contractEdit=id=>{const c=contracts.find(x=>x.id===id);if(!c)return;editing=id;fill(c);$('contractFormTitle').textContent='Modifier le contrat';$('contractFormModal').classList.add('open')};
  function fill(c){const f=$('contractForm');Object.keys(c).forEach(k=>{if(f.elements[k]&&k!=='duree')f.elements[k].value=c[k]});updateDuration()}
+ function validateContractData(obj,focusForm=false){
+  const required=[['entreprise','Nom de votre entreprise'],['client','Nom du client / cocontractant'],['objet','Objet du contrat'],['materiel','Nombre et type de véhicules / matériels'],['site','Site / trajet / lieu d’exécution'],['debut','Date de début'],['fin','Date de fin'],['paiement','Mode et date de paiement']];
+  const missing=required.filter(([key])=>!String(obj[key]??'').trim());
+  if(missing.length){alert('Veuillez compléter les informations obligatoires :\n• '+missing.map(x=>x[1]).join('\n• '));if(focusForm){const el=$('contractForm').elements[missing[0][0]];el?.focus();}return false;}
+  if(!Number.isFinite(Number(obj.montant))||Number(obj.montant)<=0){alert('Le montant du contrat doit être supérieur à zéro.');if(focusForm)$('contractForm').elements.montant.focus();return false;}
+  if(!obj.debut||!obj.fin||new Date(obj.fin+'T00:00:00')<=new Date(obj.debut+'T00:00:00')){alert('La date de fin doit être postérieure à la date de début.');if(focusForm)$('contractForm').elements.fin.focus();return false;}
+  if(Number(obj.avance||0)>Number(obj.montant)){alert('L’avance ne peut pas dépasser le montant total.');if(focusForm)$('contractForm').elements.avance?.focus();return false;}
+  return true;
+ }
  window.contractSaveDraft=()=>{
   const f=$('contractForm'),obj=Object.fromEntries(new FormData(f).entries());
-  if(!obj.debut||!obj.fin||new Date(obj.fin+'T00:00:00')<=new Date(obj.debut+'T00:00:00')){alert('La date de fin doit être postérieure à la date de début.');return}
+  if(!validateContractData(obj,true))return;
   obj.duree=durationBetween(obj.debut,obj.fin);
-  if(Number(obj.avance)>Number(obj.montant)){alert('L’avance ne peut pas dépasser le montant total.');return}
   pending=obj;window.contractCloseForm();showPaper(obj,editing||'NOUVEAU');$('contractPreviewModal').classList.add('open');
  };
  function showPaper(c,id){
@@ -537,6 +545,7 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
  window.contractPrint=()=>window.print();
  window.contractValidate=()=>{
   if(!pending)return;
+  if(!validateContractData(pending,false)){window.contractClosePreview();if(editing)window.contractEdit(editing);else window.contractOpenForm();return;}
   if(!confirm('Confirmer la validation de ce contrat dans cette démonstration ?'))return;
   if(editing){const i=contracts.findIndex(x=>x.id===editing);if(i>=0)contracts[i]={...contracts[i],...pending,statut:'À signer'};}
   else{const n=String(Date.now()).slice(-5);contracts.unshift({...pending,id:'CTR-DEMO-'+n,statut:'À signer'});}
