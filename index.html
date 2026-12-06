@@ -417,7 +417,7 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
     <div><label>Site / trajet / lieu d'exécution</label><input name="site" placeholder="Ex. Fonnondara – Mine de Tongon"></div>
     <div><label>Date de début</label><input name="debut" type="date" required></div>
     <div><label>Date de fin</label><input name="fin" type="date" required></div>
-    <div><label>Durée / renouvellement</label><input name="duree" placeholder="Ex. 6 mois, renouvelable par accord écrit"></div>
+    <div><label>Durée calculée automatiquement</label><input name="duree" type="text" readonly placeholder="Sélectionnez les deux dates" aria-live="polite"><small class="muted">Calculée à partir de la date de début et de la date de fin.</small></div>
     <div><label>Planning / cadence</label><input name="planning" placeholder="Ex. un chargement par jour"></div>
     <div><label>Montant (FCFA)</label><input name="montant" type="number" min="0" required></div>
     <div><label>Mode et date de paiement</label><input name="paiement" placeholder="Ex. virement bancaire le 15 de chaque mois"></div>
@@ -454,6 +454,21 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
  const $=id=>document.getElementById(id);
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=v=>(Number(v)||0).toLocaleString('fr-FR')+' FCFA';
+ function durationBetween(start,end){
+  if(!start||!end)return '';
+  const a=new Date(start+'T00:00:00Z'),b=new Date(end+'T00:00:00Z');
+  if(Number.isNaN(a.getTime())||Number.isNaN(b.getTime())||b<a)return '';
+  let months=(b.getUTCFullYear()-a.getUTCFullYear())*12+(b.getUTCMonth()-a.getUTCMonth());
+  let anchor=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+months,a.getUTCDate()));
+  if(anchor>b){months--;anchor=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+months,a.getUTCDate()));}
+  const days=Math.round((b-anchor)/86400000);
+  const parts=[];
+  if(months)parts.push(months+' mois');
+  if(days||!months)parts.push(days+' jour'+(days>1?'s':''));
+  return parts.join(' et ');
+ }
+ function updateDuration(){const f=$('contractForm');if(!f)return;const field=f.elements.duree;if(field)field.value=durationBetween(f.elements.debut.value,f.elements.fin.value);}
+
  function load(){
   try{contracts=JSON.parse(localStorage.getItem(key))||[]}catch(e){contracts=[]}
   if(!contracts.length)contracts=[
@@ -470,13 +485,14 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   const rows=contracts.filter(c=>(c.id+' '+c.client+' '+c.objet+' '+c.statut).toLowerCase().includes(q));
   body.innerHTML=rows.map(c=>`<tr><td><b>${safe(c.id)}</b></td><td>${safe(c.client)}</td><td>${safe(c.objet)}</td><td>${safe(c.debut)}<br>${safe(c.fin)}</td><td>${money(c.montant)}</td><td><span class="status ${c.statut==='En cours'?'':'wait'}">${safe(c.statut)}</span></td><td><div class="contract-actions"><button class="preview" onclick="contractShow('${safe(c.id)}')">Prévisualiser</button><button class="edit" onclick="contractEdit('${safe(c.id)}')">Modifier</button></div></td></tr>`).join('')||'<tr><td colspan="7">Aucun contrat trouvé.</td></tr>';
  }
- window.contractOpenForm=()=>{editing=null;$('contractForm').reset();$('contractFormTitle').textContent='Nouveau contrat';$('contractFormModal').classList.add('open')};
+ window.contractOpenForm=()=>{editing=null;$('contractForm').reset();updateDuration();$('contractFormTitle').textContent='Nouveau contrat';$('contractFormModal').classList.add('open')};
  window.contractCloseForm=()=>$('contractFormModal').classList.remove('open');
  window.contractEdit=id=>{const c=contracts.find(x=>x.id===id);if(!c)return;editing=id;fill(c);$('contractFormTitle').textContent='Modifier le contrat';$('contractFormModal').classList.add('open')};
- function fill(c){const f=$('contractForm');Object.keys(c).forEach(k=>{if(f.elements[k])f.elements[k].value=c[k]})}
+ function fill(c){const f=$('contractForm');Object.keys(c).forEach(k=>{if(f.elements[k]&&k!=='duree')f.elements[k].value=c[k]});updateDuration()}
  window.contractSaveDraft=()=>{
   const f=$('contractForm'),obj=Object.fromEntries(new FormData(f).entries());
-  if(new Date(obj.fin)<new Date(obj.debut)){alert('La date de fin doit être postérieure à la date de début.');return}
+  if(!obj.debut||!obj.fin||new Date(obj.fin+'T00:00:00')<=new Date(obj.debut+'T00:00:00')){alert('La date de fin doit être postérieure à la date de début.');return}
+  obj.duree=durationBetween(obj.debut,obj.fin);
   if(Number(obj.avance)>Number(obj.montant)){alert('L’avance ne peut pas dépasser le montant total.');return}
   pending=obj;window.contractCloseForm();showPaper(obj,editing||'NOUVEAU');$('contractPreviewModal').classList.add('open');
  };
@@ -499,7 +515,7 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   ${block('Matériels / véhicules concernés',c.materiel)}
   ${block('Description et état de mise à disposition',c.description)}
   ${block('Site, trajet ou lieu d’exécution',c.site)}
-  <h3>Article 2 – Durée</h3><p>Le contrat prend effet du <b>${date(c.debut)}</b> au <b>${date(c.fin)}</b>. ${safe(c.duree||'Les modalités de renouvellement sont à convenir par écrit entre les parties.')}</p>
+  <h3>Article 2 – Durée</h3><p>Le contrat prend effet du <b>${date(c.debut)}</b> au <b>${date(c.fin)}</b>, pour une durée calculée de <b>${safe(durationBetween(c.debut,c.fin)||'À calculer')}</b>. Tout renouvellement devra être convenu par écrit entre les parties.</p>
   ${block('Article 3 – Planning de travail',c.planning)}
   <h3>Article 4 – Montant et modalités de paiement</h3><p>Le montant convenu est de <b>${money(c.montant)}</b>. Modalités de paiement : ${safe(c.paiement||'à préciser entre les parties')}. Les règles de facturation des jours effectivement travaillés, avances, retenues et frais éventuels doivent être précisées dans les conditions particulières.</p>
   <h3>Article 5 – Clauses conventionnelles</h3><p>Délai de carence : <b>${safe(c.carence||'Non précisé')} jour(s)</b>, à compter de l'événement convenu entre les parties. Les modalités d'accueil, d'induction, d'installation des équipements et d'affectation des chauffeurs doivent être précisées ci-dessous.</p>
@@ -526,6 +542,8 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   else{const n=String(Date.now()).slice(-5);contracts.unshift({...pending,id:'CTR-DEMO-'+n,statut:'À signer'});}
   store();render();window.contractClosePreview();pending=null;editing=null;alert('Contrat enregistré dans cette démonstration. Il n’a pas été envoyé ni signé.');
  };
+ $('contractForm')?.elements.debut?.addEventListener('change',updateDuration);
+ $('contractForm')?.elements.fin?.addEventListener('change',updateDuration);
  window.addEventListener('load',load);
 })();
 </script>
