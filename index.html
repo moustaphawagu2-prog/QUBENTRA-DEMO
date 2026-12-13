@@ -397,11 +397,18 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
 .contract-preview-note{font-size:11px;color:#8a641e;background:#fff8e8;border:1px solid #f0dfb8;border-radius:9px;padding:10px;margin:12px 0}
 @media(max-width:600px){.contract-toolbar{align-items:stretch;flex-direction:column}.contract-toolbar .btn{width:100%}.contract-modal-card{padding:16px}.contract-form-grid{grid-template-columns:1fr}.contract-field.full{grid-column:auto}.contract-paper{padding:17px}.contract-paper-head{flex-direction:column}.contract-paper-meta{text-align:left}.contract-signatures{gap:14px}}
 @media print{body *{visibility:hidden!important}.contract-paper,.contract-paper *{visibility:visible!important}.contract-paper{position:absolute;inset:0;width:100%;border:0;padding:20mm}.contract-modal{display:block!important;position:static;background:white;padding:0}.contract-modal-card{display:none}.contract-preview-card{display:block!important;max-height:none;overflow:visible;box-shadow:none;padding:0}.contract-preview-actions,.contract-preview-note{display:none!important}}
+
+.contract-validation-errors{border:1px solid #efb4b4;background:#fff4f4;color:#9b2525;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:14px}
+.contract-validation-errors strong{display:block;margin-bottom:6px}
+.contract-validation-errors ul{margin:6px 0 0;padding-left:20px}
+.contract-invalid{border-color:#d94848!important;box-shadow:0 0 0 2px rgba(217,72,72,.12)!important}
+.contract-field-hint{display:block;color:#64748b;font-size:12px;margin-top:5px}
 </style>
 <div class="contract-modal" id="contractFormModal" onclick="if(event.target===this)contractCloseForm()">
  <div class="contract-modal-card">
   <h2 id="contractFormTitle">Nouveau contrat</h2><p class="muted">Renseignez les informations, puis prévisualisez le document avant validation.</p>
-  <form id="contractForm" onsubmit="event.preventDefault();contractSaveDraft()">
+  <form id="contractForm" novalidate onsubmit="event.preventDefault();contractSaveDraft()">
+   <div id="contractValidationErrors" class="contract-validation-errors" role="alert" aria-live="polite" hidden></div>
    <div class="contract-form-grid">
     <div><label>Rôle de votre entreprise</label><select name="roleEntreprise"><option value="LOCATAIRE">Locataire</option><option value="PROPRIETAIRE">Propriétaire / Loueur</option><option value="PRESTATAIRE">Prestataire</option></select></div>
     <div><label>Nom de votre entreprise</label><input name="entreprise" required placeholder="Nom légal de votre entreprise"></div>
@@ -412,8 +419,9 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
     <div><label>Adresse du cocontractant</label><input name="adresseClient" placeholder="Adresse complète"></div>
     <div><label>RCCM / Identifiant du cocontractant</label><input name="rccmClient" placeholder="Numéro RCCM"></div>
     <div><label>Représentant et fonction</label><input name="representantClient" placeholder="Nom et fonction"></div>
-    <div><label>Objet du contrat</label><input name="objet" required placeholder="Location de camions semi-remorques..."></div>
-    <div><label>Nombre et type de véhicules / matériels *</label><input name="materiel" required placeholder="Ex. 12 camions semi-remorques"></div>
+    <div class="contract-field full"><label>Nature de la prestation</label><select name="typeContrat" id="contractType"><option value="location-camions">Location de camions / véhicules</option><option value="location-engins">Location d'engins BTP</option><option value="transport">Prestation de transport</option><option value="autre">Autre prestation</option></select><small class="muted">Ce choix adapte les informations demandées selon votre contrat.</small></div>
+    <div><label>Objet du contrat</label><input name="objet" required placeholder="Ex. Location de camions semi-remorques"></div>
+    <div><label id="materielLabel">Nombre et type de véhicules *</label><input name="materiel" required placeholder="Ex. 12 camions semi-remorques"></div>
     <div><label>Site / trajet / lieu d'exécution *</label><input name="site" required placeholder="Ex. Fonnondara – Mine de Tongon"></div>
     <div><label>Date de début</label><input name="debut" type="date" required></div>
     <div><label>Date de fin</label><input name="fin" type="date" required></div>
@@ -467,13 +475,28 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   if(days||!months)parts.push(days+' jour'+(days>1?'s':''));
   return parts.join(' et ');
  }
- function updateDuration(){const f=$('contractForm');if(!f)return;const field=f.elements.duree;if(field)field.value=durationBetween(f.elements.debut.value,f.elements.fin.value);}
+ function updateDuration(){const f=$('contractForm');if(!f)return;const field=f.elements.duree;if(field)field.value=durationBetween(f.elements.debut.value,f.elements.fin.value);if(f.elements.fin)f.elements.fin.min=f.elements.debut.value||'';}
+ function updateContractType(){
+  const f=$('contractForm');if(!f)return;
+  const type=f.elements.typeContrat?.value||'location-camions';
+  const label=$('materielLabel'),input=f.elements.materiel;
+  const config={
+   'location-camions':{label:'Nombre et type de camions / véhicules *',placeholder:'Ex. 12 camions semi-remorques',required:true},
+   'location-engins':{label:'Nombre et type d’engins BTP *',placeholder:'Ex. 2 pelles, 1 chargeuse et 1 compacteur',required:true},
+   'transport':{label:'Véhicules affectés / capacité de transport *',placeholder:'Ex. 5 camions bennes de 30 tonnes',required:true},
+   'autre':{label:'Moyens matériels concernés (si applicable)',placeholder:'Précisez les moyens nécessaires à la prestation',required:false}
+  }[type];
+  if(label)label.textContent=config.label;
+  if(input){input.placeholder=config.placeholder;input.required=config.required;}
+ }
+ function clearValidation(){const box=$('contractValidationErrors');if(box){box.hidden=true;box.innerHTML='';}document.querySelectorAll('#contractForm .contract-invalid').forEach(el=>el.classList.remove('contract-invalid'));}
+ function showValidation(errors,first){const box=$('contractValidationErrors');if(box){box.innerHTML='<strong>Veuillez corriger les points suivants :</strong><ul>'+errors.map(e=>'<li>'+safe(e.label)+'</li>').join('')+'</ul>';box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'start'});}if(first){first.classList.add('contract-invalid');first.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>first.focus({preventScroll:true}),250);}}
 
  function load(){
   try{contracts=JSON.parse(localStorage.getItem(key))||[]}catch(e){contracts=[]}
   if(!contracts.length)contracts=[
    {id:'CTR-2026-001',client:'BTP Ivoire',objet:'Location camion benne HOWO',debut:'2026-11-01',fin:'2026-12-01',montant:'1800000',avance:'500000',description:'Mise à disposition d’un camion benne HOWO pour les opérations du client.',conditions:'Le client s’engage à respecter les consignes d’utilisation et de sécurité.',statut:'En cours'},
-   {id:'CTR-2026-002',client:'Groupe Sotra BTP',objet:'Prestation de transport',debut:'2026-11-10',fin:'2026-12-10',montant:'950000',avance:'0',description:'Prestation de transport de matériaux.',conditions:'Les dates et horaires sont convenus avec le service exploitation.',statut:'À signer'}
+   {id:'CTR-2026-002',client:'Groupe Sotra BTP',typeContrat:'transport',materiel:'Véhicules affectés à la prestation à préciser',objet:'Prestation de transport',debut:'2026-11-10',fin:'2026-12-10',montant:'950000',avance:'0',description:'Prestation de transport de matériaux.',conditions:'Les dates et horaires sont convenus avec le service exploitation.',statut:'À signer'}
   ];
   store();render();
  }
@@ -485,17 +508,22 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   const rows=contracts.filter(c=>(c.id+' '+c.client+' '+c.objet+' '+c.statut).toLowerCase().includes(q));
   body.innerHTML=rows.map(c=>`<tr><td><b>${safe(c.id)}</b></td><td>${safe(c.client)}</td><td>${safe(c.objet)}</td><td>${safe(c.debut)}<br>${safe(c.fin)}</td><td>${money(c.montant)}</td><td><span class="status ${c.statut==='En cours'?'':'wait'}">${safe(c.statut)}</span></td><td><div class="contract-actions"><button class="preview" onclick="contractShow('${safe(c.id)}')">Prévisualiser</button><button class="edit" onclick="contractEdit('${safe(c.id)}')">Modifier</button></div></td></tr>`).join('')||'<tr><td colspan="7">Aucun contrat trouvé.</td></tr>';
  }
- window.contractOpenForm=()=>{editing=null;$('contractForm').reset();updateDuration();$('contractFormTitle').textContent='Nouveau contrat';$('contractFormModal').classList.add('open')};
+ window.contractOpenForm=()=>{editing=null;$('contractForm').reset();clearValidation();updateContractType();updateDuration();$('contractFormTitle').textContent='Nouveau contrat';$('contractFormModal').classList.add('open')};
  window.contractCloseForm=()=>$('contractFormModal').classList.remove('open');
  window.contractEdit=id=>{const c=contracts.find(x=>x.id===id);if(!c)return;editing=id;fill(c);$('contractFormTitle').textContent='Modifier le contrat';$('contractFormModal').classList.add('open')};
- function fill(c){const f=$('contractForm');Object.keys(c).forEach(k=>{if(f.elements[k]&&k!=='duree')f.elements[k].value=c[k]});updateDuration()}
+ function fill(c){const f=$('contractForm');Object.keys(c).forEach(k=>{if(f.elements[k]&&k!=='duree')f.elements[k].value=c[k]});clearValidation();updateContractType();updateDuration()}
  function validateContractData(obj,focusForm=false){
-  const required=[['entreprise','Nom de votre entreprise'],['client','Nom du client / cocontractant'],['objet','Objet du contrat'],['materiel','Nombre et type de véhicules / matériels'],['site','Site / trajet / lieu d’exécution'],['debut','Date de début'],['fin','Date de fin'],['paiement','Mode et date de paiement']];
-  const missing=required.filter(([key])=>!String(obj[key]??'').trim());
-  if(missing.length){alert('Veuillez compléter les informations obligatoires :\n• '+missing.map(x=>x[1]).join('\n• '));if(focusForm){const el=$('contractForm').elements[missing[0][0]];el?.focus();}return false;}
-  if(!Number.isFinite(Number(obj.montant))||Number(obj.montant)<=0){alert('Le montant du contrat doit être supérieur à zéro.');if(focusForm)$('contractForm').elements.montant.focus();return false;}
-  if(!obj.debut||!obj.fin||new Date(obj.fin+'T00:00:00')<=new Date(obj.debut+'T00:00:00')){alert('La date de fin doit être postérieure à la date de début.');if(focusForm)$('contractForm').elements.fin.focus();return false;}
-  if(Number(obj.avance||0)>Number(obj.montant)){alert('L’avance ne peut pas dépasser le montant total.');if(focusForm)$('contractForm').elements.avance?.focus();return false;}
+  const type=obj.typeContrat||'location-camions';
+  const required=[['entreprise','Nom de votre entreprise'],['client','Nom du client / cocontractant'],['objet','Objet du contrat'],['site','Site / trajet / lieu d’exécution'],['debut','Date de début'],['fin','Date de fin'],['paiement','Mode et date de paiement']];
+  if(type!=='autre')required.splice(3,0,['materiel',type==='location-engins'?'Nombre et type d’engins BTP':type==='transport'?'Véhicules affectés / capacité de transport':'Nombre et type de camions / véhicules']);
+  const missing=required.filter(([key])=>!String(obj[key]??'').trim()).map(([key,label])=>({key,label}));
+  const extra=[];
+  if(!Number.isFinite(Number(obj.montant))||Number(obj.montant)<=0)extra.push({key:'montant',label:'Montant du contrat : indiquez un montant supérieur à zéro.'});
+  if(obj.debut&&obj.fin&&new Date(obj.fin+'T00:00:00')<=new Date(obj.debut+'T00:00:00'))extra.push({key:'fin',label:'Date de fin : elle doit être postérieure à la date de début.'});
+  if(Number(obj.avance||0)>Number(obj.montant))extra.push({key:'avance',label:'Avance : elle ne peut pas dépasser le montant total.'});
+  const errors=[...missing,...extra];
+  if(errors.length){if(focusForm){const f=$('contractForm');const first=f.elements[errors[0].key];showValidation(errors,first);}else alert('Le contrat comporte des informations manquantes ou incohérentes. Retournez au formulaire pour les corriger.');return false;}
+  if(focusForm)clearValidation();
   return true;
  }
  window.contractSaveDraft=()=>{
@@ -551,8 +579,11 @@ h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.8px;margin:10px 0 5px}
   else{const n=String(Date.now()).slice(-5);contracts.unshift({...pending,id:'CTR-DEMO-'+n,statut:'À signer'});}
   store();render();window.contractClosePreview();pending=null;editing=null;alert('Contrat enregistré dans cette démonstration. Il n’a pas été envoyé ni signé.');
  };
+ $('contractForm')?.elements.typeContrat?.addEventListener('change',updateContractType);
+ $('contractForm')?.addEventListener('input',e=>{if(e.target.classList.contains('contract-invalid'))e.target.classList.remove('contract-invalid')});
  $('contractForm')?.elements.debut?.addEventListener('change',updateDuration);
  $('contractForm')?.elements.fin?.addEventListener('change',updateDuration);
+ updateContractType();
  window.addEventListener('load',load);
 })();
 </script>
